@@ -1,0 +1,12 @@
+# Optional overrides. Check EKS and AMI compatibility first.
+# karpenter_version   = "1.15.4"
+# karpenter_ami_alias = "al2023@v20261119"
+
+# Optional instance choices for a sandbox with instance type restrictions.
+# spot_instance_types = {
+#   amd64 = ["m7i-flex.large", "c7i-flex.large"]
+#   arm64 = ["t4g.small"]
+# }
+
+# Let eligible workloads use On-Demand when compatible Spot capacity is unavailable.
+# enable_on_demand_fallback = true

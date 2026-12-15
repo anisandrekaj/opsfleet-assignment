@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" role="img" aria-labelledby="title desc">
+  <title id="title">Innovate Inc. production request and recovery paths</title>
+  <desc id="desc">The browser signs in with Cognito and calls CloudFront through AWS WAF. Static objects come from a private S3 bucket. API calls go through a VPC origin and internal load balancer to Flask pods on EKS. The pods use PostgreSQL in isolated subnets. RDS replicates synchronously to a standby in a second zone and copies backups asynchronously to another Region. Public NAT gateways provide outbound connectivity only.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #142f48; font-size: 19px }
+      .name { font-size: 22px; font-weight: bold }
+      .detail { fill: #38536a; font-size: 18px }
+      .label { font-weight: bold; font-size: 16px; letter-spacing: 1.4px; fill: #36536c }
+      .note { font-size: 17px; fill: #214864 }
+      .teal { fill: #006961 }
+      .box { fill: #fff; stroke: #91aabe; stroke-width: 1.6 }
+      .flow { fill: none; stroke: #215379; stroke-width: 2.6; marker-end: url(#arrow) }
+      .replica { fill: none; stroke: #087e75; stroke-width: 2.6; stroke-dasharray: 8 5; marker-end: url(#copy) }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#215379"/></marker>
+    <marker id="copy" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087e75"/></marker>
+  </defs>
+
+  <rect width="1100" height="800" rx="18" fill="#fff"/>
+  <text x="30" y="41" class="label">INNOVATE INC.  /  PRODUCTION</text>
+  <text x="1070" y="41" text-anchor="end" class="detail">AWS  ·  One active Region, three Availability Zones</text>
+  <path d="M30 61H1070" stroke="#d4dfe8" stroke-width="2"/>
+
+  <!-- Edge and identity -->
+  <g text-anchor="middle">
+    <rect x="28" y="88" width="224" height="96" rx="11" class="box"/>
+    <text x="140" y="127" class="name">Browser</text>
+    <text x="140" y="157" class="detail">React SPA</text>
+    <rect x="350" y="88" width="341" height="96" rx="11" fill="#153e60"/>
+    <text x="520" y="127" class="name" style="fill:white">CloudFront + AWS WAF</text>
+    <text x="520" y="157" style="fill:#e2eef7">Route 53 alias</text>
+    <rect x="836" y="88" width="236" height="96" rx="11" class="box"/>
+    <text x="954" y="127" class="name">Private S3</text>
+    <text x="954" y="157" class="detail">React build</text>
+    <path d="M252 136H347" class="flow"/>
+    <text x="300" y="123" class="note">HTTPS</text>
+    <path d="M691 136H833" class="flow"/>
+    <text x="763" y="122" class="note">Static assets</text>
+    <text x="763" y="161" class="note">OAC</text>
+
+    <path d="M140 184V311" class="flow"/>
+    <text x="154" y="245" text-anchor="start" class="note">Sign-in</text>
+    <rect x="28" y="314" width="224" height="96" rx="11" fill="#f3f0fc" stroke="#9e90c9" stroke-width="1.6"/>
+    <text x="140" y="353" class="name">Cognito</text>
+    <text x="140" y="383" class="detail">Auth code + PKCE</text>
+  </g>
+
+  <!-- Production VPC -->
+  <rect x="293" y="255" width="779" height="512" rx="16" fill="#f1f6fa" stroke="#9db5c8" stroke-width="1.8"/>
+  <text x="1045" y="286" text-anchor="end" class="label">PRODUCTION VPC</text>
+  <path d="M520 184V311" class="flow"/>
+  <text x="536" y="216" class="note">/api and /api/*</text>
+  <text x="536" y="239" class="note">HTTPS via VPC origin</text>
+  <g text-anchor="middle">
+    <rect x="329" y="314" width="382" height="96" rx="11" class="box"/>
+    <text x="520" y="353" class="name">Internal ALB</text>
+    <text x="520" y="383" class="detail">Private application subnets</text>
+    <path d="M520 410V465" class="flow"/>
+    <text x="538" y="443" text-anchor="start" class="note">HTTPS to pod IPs</text>
+    <rect x="329" y="468" width="382" height="96" rx="11" fill="#e1efff" stroke="#467fb1" stroke-width="1.8"/>
+    <text x="520" y="507" class="name">EKS  ·  Flask API</text>
+    <text x="520" y="537" class="detail">Private nodes across zones</text>
+    <rect x="828" y="468" width="216" height="96" rx="11" class="box"/>
+    <text x="936" y="507" class="name">NAT per AZ</text>
+    <text x="936" y="537" class="detail">Public subnets</text>
+    <path d="M711 516H825" class="flow"/>
+    <text x="768" y="502" class="note">Egress</text>
+    <path d="M936 468V390" class="flow"/>
+    <text x="936" y="350" class="detail">Internet gateway</text>
+    <text x="936" y="375" class="detail">Outbound only</text>
+    <path d="M520 564V628" class="flow"/>
+    <text x="538" y="602" text-anchor="start" class="note">TLS  ·  TCP 5432</text>
+    <rect x="329" y="631" width="382" height="96" rx="11" fill="#e0f5ef" stroke="#208477" stroke-width="1.8"/>
+    <text x="520" y="670" class="name">RDS for PostgreSQL</text>
+    <text x="520" y="700" class="detail">Primary  ·  Isolated subnet</text>
+    <rect x="828" y="631" width="216" height="96" rx="11" fill="#e0f5ef" stroke="#208477" stroke-width="1.8"/>
+    <text x="936" y="670" class="name">Standby</text>
+    <text x="936" y="700" class="detail">Different AZ</text>
+    <path d="M711 679H825" class="replica"/>
+    <text x="768" y="665" class="note teal">Sync</text>
+  </g>
+
+  <!-- Separate recovery Region -->
+  <rect x="28" y="525" width="224" height="242" rx="14" fill="#f4fbf9" stroke="#208477" stroke-dasharray="6 4" stroke-width="1.8"/>
+  <g text-anchor="middle">
+    <text x="140" y="561" class="label teal">SECOND REGION</text>
+    <text x="140" y="599" class="detail">Encrypted copies</text>
+    <text x="140" y="634" class="name">RDS backups</text>
+    <text x="140" y="663" class="detail">Snapshots and</text>
+    <text x="140" y="686" class="detail">transaction logs</text>
+    <path d="M329 679H255" class="replica"/>
+    <text x="288" y="665" class="note teal">Async</text>
+    <text x="140" y="736" class="detail">Restore on demand</text>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: karpenter-node-pools
+description: AWS node class and architecture-specific Spot pools
+type: application
+version: 0.1.0

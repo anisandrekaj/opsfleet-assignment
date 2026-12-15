@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-arm64
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-arm64
+  template:
+    metadata:
+      labels:
+        app: demo-arm64
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+        karpenter.sh/capacity-type: spot
+      containers:
+        - name: demo
+          image: public.ecr.aws/docker/library/busybox:1.37.0
+          command: ["sh", "-c", "uname -m && sleep 3600"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi

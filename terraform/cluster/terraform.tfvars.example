@@ -1,0 +1,23 @@
+vpc_cidr = "10.40.0.0/16"
+
+# Optional networking and tagging overrides.
+# Run make configure-access once, or set your trusted public CIDRs here.
+# api_access_cidrs   = ["203.0.113.10/32"]
+# nat_gateway_per_az = false
+# environment        = "poc"
+# tags               = { Owner = "platform", CostCenter = "engineering" }
+
+# Optional size and instance choices for the system group.
+# system_node_group_size = { min = 2, desired = 2, max = 3 }
+# system_instance_types = ["m7i-flex.large", "c7i-flex.large"]
+
+# For a Kubernetes upgrade, update the system AMI and eks_addon_versions together.
+# kubernetes_version = "1.37"
+# system_ami_release_version = "1.37.3-20261210"
+
+# Optional access using existing IAM roles.
+# cluster_access = {
+#   allow_creator_admin = false
+#   admin_role_arns     = ["arn:aws:iam::123456789012:role/opsfleet-deployer"]
+#   developer_role_arns = ["arn:aws:iam::123456789012:role/opsfleet-developer"]
+# }

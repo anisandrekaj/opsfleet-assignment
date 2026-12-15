@@ -1,0 +1,58 @@
+{{- $capacities := list "spot" }}
+{{- if .Values.onDemandFallback }}
+{{- $capacities = append $capacities "on-demand" }}
+{{- end }}
+{{- range $capacity := $capacities }}
+{{- range $arch := list "amd64" "arm64" }}
+{{- $instanceTypes := index (default dict $.Values.instanceTypes) $arch }}
+---
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: {{ printf "%s-%s" $capacity $arch }}
+  labels:
+    app.kubernetes.io/instance: {{ $.Release.Name | quote }}
+spec:
+  weight: {{ ternary 10 1 (eq $capacity "spot") }}
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: private-al2023
+      requirements:
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: kubernetes.io/arch
+          operator: In
+          values: [{{ $arch | quote }}]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: [{{ $capacity | quote }}]
+        {{- if and (eq $capacity "spot") $instanceTypes }}
+        - key: node.kubernetes.io/instance-type
+          operator: In
+          values: {{ $instanceTypes | toJson }}
+        {{- else }}
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: ["c", "m", "r"]
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: ["4"]
+        - key: karpenter.k8s.aws/instance-cpu
+          operator: In
+          values: ["2", "4", "8", "16"]
+        {{- end }}
+      expireAfter: 336h
+      terminationGracePeriod: 30m
+  limits:
+    cpu: {{ ternary "32" "16" (eq $capacity "spot") | quote }}
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: 2m
+    budgets:
+      - nodes: "1"
+{{- end }}
+{{- end }}

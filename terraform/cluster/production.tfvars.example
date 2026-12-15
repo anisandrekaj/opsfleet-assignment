@@ -1,0 +1,19 @@
+environment = "production"
+vpc_cidr    = "10.40.0.0/16"
+tags        = { Owner = "platform", CostCenter = "engineering" }
+
+api_access_cidrs         = []
+private_api_access_cidrs = ["10.40.10.0/24"] # Replace with the real connected runner subnet.
+nat_gateway_per_az       = true
+enable_vpc_flow_logs     = true
+log_retention_days       = 90
+system_node_group_size   = { min = 3, desired = 3, max = 5 }
+
+cluster_access = {
+  allow_creator_admin = false
+  # Replace these IAM role ARNs and include the actual role used to deploy.
+  admin_role_arns = [
+    "arn:aws:iam::123456789012:role/opsfleet-deployer",
+    "arn:aws:iam::123456789012:role/opsfleet-break-glass",
+  ]
+}
